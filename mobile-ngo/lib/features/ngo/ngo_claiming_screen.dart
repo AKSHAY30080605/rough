@@ -58,13 +58,19 @@ class _NgoClaimingScreenState extends ConsumerState<NgoClaimingScreen> {
     try {
       final apiService = ref.read(apiServiceProvider);
       final List<dynamic> data = await apiService.getNgoNearbyTasks();
+      print('[DEBUG] Total tasks from API: ${data.length}');
       final donations = data.map((json) => Task.fromJson(json)).toList();
       
       final now = DateTime.now();
+      print('[DEBUG] Current Device Time: $now');
+      
       final validDonations = donations.where((d) {
         if (d.expiryTime == null) return true;
-        return d.expiryTime!.isAfter(now);
+        final isAfter = d.expiryTime!.isAfter(now);
+        print('[DEBUG] Task ${d.id}: Expiry=${d.expiryTime}, IsAfterNow=$isAfter');
+        return isAfter;
       }).toList();
+      print('[DEBUG] Valid (non-expired) tasks: ${validDonations.length}');
 
       if (mounted) {
         setState(() {
@@ -182,30 +188,35 @@ class _NgoClaimingScreenState extends ConsumerState<NgoClaimingScreen> {
   Widget _buildFilterChip(String label, FoodType filterValue, Color color, IconData icon) {
     final isSelected = _selectedFilter == filterValue;
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(
-        label: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 16, color: isSelected ? Colors.white : color),
-            const SizedBox(width: 4),
-            Text(label),
-          ],
+      padding: const EdgeInsets.only(right: 12),
+      child: InkWell(
+        onTap: () => _setFilter(filterValue),
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? color : color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? color : color.withValues(alpha: 0.2),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: isSelected ? Colors.white : color),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: isSelected ? Colors.white : Colors.black87,
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
-        selected: isSelected,
-        onSelected: (_) => _setFilter(filterValue),
-        selectedColor: color,
-        checkmarkColor: Colors.white,
-        labelStyle: TextStyle(
-          color: isSelected ? Colors.white : Colors.black87,
-          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-        ),
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: color.withValues(alpha: 0.5)),
-        ),
-        elevation: isSelected ? 2 : 0,
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:dio/dio.dart';
 import '../../main.dart';
 import '../../services/location_service.dart';
 
@@ -385,24 +386,25 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
     } catch (e) {
       if (mounted) {
-        String message = e.toString();
-        if (e is dynamic && e.toString().contains('DioException')) {
+        String detailMessage = e.toString();
+        if (e is DioException) {
           try {
             // Attempt to extract the "detail" from the server response
-            final responseData = (e as dynamic).response?.data;
+            final responseData = e.response?.data;
             if (responseData is Map && responseData.containsKey('detail')) {
-              message = responseData['detail'];
+              detailMessage = responseData['detail'];
             } else {
-              message = 'Connection error. Please check if backend is running.';
+              detailMessage = 'Connectivity Error: ${e.type}\n${e.message}';
+              if (e.error != null) detailMessage += '\nDetail: ${e.error}';
             }
           } catch (_) {
-            message = 'Registration failed. Please try again.';
+            detailMessage = 'Connectivity Error: ${e.type}\n${e.message}';
           }
         }
         
         setState(() {
           _isLoading = false;
-          _errorMessage = message;
+          _errorMessage = detailMessage;
         });
       }
     }

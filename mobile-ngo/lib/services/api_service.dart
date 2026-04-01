@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,8 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// NGO-specific endpoints only
 class ApiService {
   // switch URLs based on target:
-  static const String baseUrl = 'http://localhost:8000/api/v1'; // Chrome / Desktop
-  // static const String baseUrl = 'http://10.50.137.163:8000/api/v1'; // Physical Device LAN IP
+  static const String baseUrl = kIsWeb ? 'http://127.0.0.1:8000/api/v1' : 'http://10.187.65.163:8000/api/v1';
   
   late final Dio _dio;
   String? _authToken;

@@ -360,12 +360,18 @@ class _NgoProfileScreenState extends ConsumerState<NgoProfileScreen> {
             const Divider(height: 24),
             OutlinedButton.icon(
               onPressed: _updateLocation,
-              icon: const Icon(Icons.my_location),
-              label: const Text('Update GPS Location'),
+              icon: const Icon(Icons.my_location, size: 18),
+              label: const Text(
+                'UPDATE GPS LOCATION',
+                style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+              ),
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(45),
+                minimumSize: const Size.fromHeight(50),
                 foregroundColor: const Color(0xFF4CAF50),
                 side: const BorderSide(color: Color(0xFF4CAF50)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ],
@@ -433,27 +439,28 @@ class _NgoProfileScreenState extends ConsumerState<NgoProfileScreen> {
             ),
             const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: _buildCapacityStat(
-                    'Currently Stored',
-                    '${stored.toStringAsFixed(1)} kg',
+                    'Stored',
+                    '${stored.toStringAsFixed(1)}kg',
                     Colors.blue,
                   ),
                 ),
+                Container(width: 1, height: 30, color: Colors.grey.shade200),
                 Expanded(
                   child: _buildCapacityStat(
                     'Available',
-                    '${available.toStringAsFixed(1)} kg',
+                    '${available.toStringAsFixed(1)}kg',
                     available <= 20 ? Colors.red : Colors.green,
                   ),
                 ),
+                Container(width: 1, height: 30, color: Colors.grey.shade200),
                 Expanded(
                   child: _buildCapacityStat(
-                    'Total Capacity',
-                    '${capacity.toStringAsFixed(1)} kg',
-                    Colors.grey,
+                    'Total',
+                    '${capacity.toStringAsFixed(1)}kg',
+                    Colors.grey.shade700,
                   ),
                 ),
               ],

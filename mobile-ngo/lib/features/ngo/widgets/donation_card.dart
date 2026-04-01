@@ -80,22 +80,26 @@ class DonationCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
+                      letterSpacing: -0.5,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getFoodTypeColor(task.foodType),
-                    borderRadius: BorderRadius.circular(20),
+                    color: _getFoodTypeColor(task.foodType).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: _getFoodTypeColor(task.foodType).withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     task.foodTypeString,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
+                    style: TextStyle(
+                      color: _getFoodTypeColor(task.foodType),
+                      fontSize: 10,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -181,10 +185,11 @@ class DonationCard extends StatelessWidget {
                         ),
                       )
                     : Text(
-                        isExpired ? 'EXPIRED' : 'CLAIM',
+                        isExpired ? 'EXPIRED' : 'CLAIM DONATION',
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
                         ),
                       ),
               ),

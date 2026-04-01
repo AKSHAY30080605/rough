@@ -56,9 +56,9 @@ def find_nearby_tasks(
     """Find available tasks within distance using direct ORM query"""
     from models import Task, TaskStatus
     
-    # Get all pending tasks without NGO assigned
+    # Get all pending or assigned tasks without NGO assigned
     tasks = db.query(Task).filter(
-        Task.status == TaskStatus.PENDING,
+        Task.status.in_([TaskStatus.PENDING, TaskStatus.ASSIGNED]),
         Task.ngo_id == None
     ).all()
     

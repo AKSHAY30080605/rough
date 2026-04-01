@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
 import '../../main.dart';
 
 /// NGO Login Screen
@@ -59,10 +60,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     } catch (e) {
       if (mounted) {
+        String detailMessage = e.toString();
+        if (e is DioException) {
+          detailMessage = 'Connectivity Error: ${e.type}\n${e.message}';
+          if (e.error != null) detailMessage += '\nDetail: ${e.error}';
+        }
         setState(() {
-          _errorMessage = e.toString().contains('DioException')
-              ? 'Login failed. Check your credentials and try again.'
-              : e.toString();
+          _errorMessage = detailMessage;
           _isLoading = false;
         });
       }

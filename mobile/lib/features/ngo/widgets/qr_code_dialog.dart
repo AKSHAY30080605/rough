@@ -82,6 +82,23 @@ class QrCodeDialog extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             
+            // Manual Display for Testing
+            const Text(
+              'Verification Code:',
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              qrData,
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 4,
+                color: Color(0xFF4CAF50),
+              ),
+            ),
+            const SizedBox(height: 16),
+            
             // Instructions
             Container(
               padding: const EdgeInsets.all(12),

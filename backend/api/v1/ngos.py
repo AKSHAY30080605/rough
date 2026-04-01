@@ -185,6 +185,9 @@ async def get_nearby_tasks(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    print("\n" + "="*50)
+    print(f"!!! INCOMING REQUEST: get_nearby_tasks from {current_user.email} !!!")
+    print("="*50 + "\n")
     """Find nearby donation tasks for NGO"""
     ngo = db.query(NGO).filter(NGO.user_id == current_user.id).first()
     if not ngo:
@@ -203,24 +206,23 @@ async def get_nearby_tasks(
     # Get NGO coordinates
     from utils.spatial import extract_coordinates
     ngo_lat, ngo_lng = extract_coordinates(ngo.location)
+    print(f"\n[DEBUG] get_nearby_tasks called by: {current_user.email} (NGO: {ngo.organization_name})")
+    print(f"[DEBUG] NGO Location: ({ngo_lat}, {ngo_lng}) | Verification: {ngo.verification_status}")
     
     # Find nearby tasks using spatial helper
-    # Find nearby tasks using spatial helper
     try:
-        # If NGO is at (0, 0) (legacy/default), show global tasks
-        if abs(ngo_lat) < 0.01 and abs(ngo_lng) < 0.01:
-            # Fetch all pending tasks without location filter
+        # If NGO is at (0, 0) (legacy/default) or very close to it, show all global tasks
+        if abs(ngo_lat or 0) < 0.1 and abs(ngo_lng or 0) < 0.1:
             nearby_tasks = db.query(Task).filter(
-                 Task.status == TaskStatus.PENDING,
+                 Task.status.in_([TaskStatus.PENDING, TaskStatus.ASSIGNED, TaskStatus.IN_TRANSIT]),
                  Task.ngo_id == None
             ).all()
+            print(f"[DEBUG] Bypassed location filter for (0,0) NGO. Found {len(nearby_tasks)} tasks.")
         else:
             nearby_tasks = find_nearby_tasks(db, ngo_lat, ngo_lng, max_distance_km)
+            print(f"[DEBUG] Applied location filter. Found {len(nearby_tasks)} tasks.")
         
-        # Filter by PENDING status
-        available_tasks = [task for task in nearby_tasks if task.status == TaskStatus.PENDING]
-        
-        return serialize_list(available_tasks, serialize_task)
+        return serialize_list(nearby_tasks, serialize_task)
     except Exception as e:
         import logging
         import traceback
@@ -331,16 +333,23 @@ async def claim_task(
             detail="Task not found"
         )
     
-    if task.status != TaskStatus.PENDING:
+    if task.status not in [TaskStatus.PENDING, TaskStatus.ASSIGNED, TaskStatus.IN_TRANSIT]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Task already claimed or completed"
+            detail="Task already in progress or completed"
         )
     
     # Update task with NGO
     task.ngo_id = ngo.id
+    task.delivery_token = ngo.qr_token # Use NGO's static QR for delivery verification
     db.commit()
     db.refresh(task)
+    
+    # If task was PENDING (not yet assigned), try to assign a volunteer now that we have an NGO
+    if task.status == TaskStatus.PENDING:
+        from services.assignment import auto_assign_task
+        await auto_assign_task(task.id, db)
+        db.refresh(task)
     
     return serialize_task(task)
 

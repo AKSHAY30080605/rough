@@ -215,22 +215,61 @@ class _RouteScreenState extends ConsumerState<RouteScreen> {
             }
           },
           errorBuilder: (context, error, child) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error, color: Colors.red, size: 50),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Camera Error: ${error.errorCode}',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => setState(() => _showScanner = false),
-                    child: const Text('Close Scanner'),
-                  ),
-                ],
+            final TextEditingController manualTokenController = TextEditingController();
+            return Container(
+              color: Colors.black87,
+              padding: const EdgeInsets.all(32),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.camera_alt_outlined, color: Colors.white54, size: 64),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Camera is only supported on mobile devices',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Testing in Chrome? Enter QR Token manually:',
+                      style: TextStyle(color: Colors.white70, fontSize: 14),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: manualTokenController,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        hintText: 'Enter 6-digit token',
+                        hintStyle: const TextStyle(color: Colors.white30),
+                        filled: true,
+                        fillColor: Colors.white.withOpacity(0.1),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          if (manualTokenController.text.isNotEmpty) {
+                            _onQRDetected(manualTokenController.text.trim());
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF4CAF50),
+                          foregroundColor: Colors.white,
+                        ),
+                        child: const Text('Verify Manual Code'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: () => setState(() => _showScanner = false),
+                      child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+                    ),
+                  ],
+                ),
               ),
             );
           },

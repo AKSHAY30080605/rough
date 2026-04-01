@@ -134,7 +134,7 @@ async def create_donation_task(
         description=task_data.description,
         requires_cooling=task_data.requires_cooling,
         expiry_time=task_data.expiry_time,
-        pickup_token=pickup_token,
+        pickup_token=donor.qr_token, # Use donor's static QR
         delivery_token=delivery_token,
         status=TaskStatus.PENDING
     )

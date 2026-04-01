@@ -68,6 +68,7 @@ class _NgoHomeScreenState extends ConsumerState<NgoHomeScreen> {
         setState(() {
           _ngoName = ngoInfo['organization_name'] ?? 'NGO Dashboard';
           _verificationStatus = (ngoInfo['verification_status'] ?? 'PENDING').toString().toUpperCase();
+          print('[DEBUG] NGO Verification Status: $_verificationStatus');
           _rejectionReason = ngoInfo['rejection_reason'];
         });
       }
@@ -218,27 +219,25 @@ class _NgoHomeScreenState extends ConsumerState<NgoHomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _ngoName,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-                overflow: TextOverflow.ellipsis,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _ngoName,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
               ),
-              Text(
-                _getSubtitle(),
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.normal,
-                ),
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              _getSubtitle(),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.normal,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         actions: [
           IconButton(

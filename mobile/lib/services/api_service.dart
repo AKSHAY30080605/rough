@@ -1,11 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// API Service for communicating with unified backend
 class ApiService {
-  // Using LAN IP for physical device testing
-  // static const String baseUrl = 'http://localhost:8000/api/v1'; // Emulator only
-  static const String baseUrl = 'http://10.186.157.145:8000/api/v1'; // Physical Device LAN IP
+  // Using LAN IP for physical device testing vs Localhost for Chrome
+  static const String baseUrl = kIsWeb ? 'http://127.0.0.1:8000/api/v1' : 'http://10.187.65.163:8000/api/v1';
   
   late final Dio _dio;
   String? _authToken;
